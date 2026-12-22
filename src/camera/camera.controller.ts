@@ -14,8 +14,8 @@ export class CameraController {
     return this.cameraService.postStream();
   }
 
-  @Get('health')
-  getStreamHealth(): StreamHealthResponse {
-    return this.cameraService.getHealth();
+  @Get('stream/health')
+  getStreamHealth(): Promise<StreamHealthResponse> {
+    return this.cameraService.getStreamHealth();
   }
 }
