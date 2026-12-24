@@ -1,12 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { StorageListEntry } from '@nestjs/storage';
 import { StorageService } from '../storage/storage.service.js';
-import { Recording } from './recordings.interface.js';
-
-interface FileState {
-  size: number;
-  modifiedAt: number;
-  unchangedChecks: number;
-}
 
 @Injectable()
 export class RecordingsScannerService {
@@ -14,12 +8,15 @@ export class RecordingsScannerService {
 
   private readonly stabilityChecks = 2;
 
-  private readonly fileStates = new Map<string, FileState>();
+  private readonly fileStates = new Map<
+    string,
+    StorageListEntry & { unchangedChecks: number }
+  >();
   private readonly discoveredFiles = new Set<string>();
 
   constructor(private readonly storage: StorageService) {}
 
-  async scanDirectory(): Promise<Recording | undefined> {
+  async scanDirectory(): Promise<StorageListEntry | undefined> {
     try {
       const list = await this.storage.readRecordings('recordings');
 
@@ -28,8 +25,12 @@ export class RecordingsScannerService {
       );
 
       for (const file of list.entries) {
-        if (!file.key.toLowerCase().endsWith('.mp4')) continue;
-        if (this.discoveredFiles.has(file.key)) continue;
+        if (!file.key.toLowerCase().endsWith('.mp4')) {
+          continue;
+        }
+        if (this.discoveredFiles.has(file.key)) {
+          continue;
+        }
 
         try {
           const fileStats = await this.storage.readRecordingStat(
@@ -43,15 +44,11 @@ export class RecordingsScannerService {
           if (
             previousState &&
             previousState.size === fileStats.size &&
-            previousState.modifiedAt === modifiedAt
+            previousState.lastModified.getTime() === modifiedAt
           ) {
             previousState.unchangedChecks++;
           } else {
-            this.fileStates.set(file.key, {
-              size: fileStats.size,
-              modifiedAt,
-              unchangedChecks: 0,
-            });
+            this.fileStates.set(file.key, { ...file, unchangedChecks: 0 });
 
             this.logger.debug(`Recording still changing: ${file.key}`);
             continue;
@@ -67,15 +64,9 @@ export class RecordingsScannerService {
           this.discoveredFiles.add(file.key);
           this.fileStates.delete(file.key);
 
-          const recording: Recording = {
-            key: file.key,
-            size: fileStats.size,
-            lastModified: fileStats.lastModified.getTime(),
-          };
-
           this.logger.log(`Stable recording found: ${file.key}`);
 
-          return recording;
+          return file;
         } catch (error) {
           this.logger.warn(
             `Could not inspect recording ${file.key}: ${String(error)}`,

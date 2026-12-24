@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Storage } from '@nestjs/storage';
+import { Storage, StorageBody } from '@nestjs/storage';
 
 @Injectable()
 export class StorageService {
@@ -11,10 +11,27 @@ export class StorageService {
     return list;
   }
 
+  async readRecording(diskName: string, key: string) {
+    const disk = this.storage.disk(diskName);
+    const recording = await disk.get(key);
+    return recording;
+  }
+
   async readRecordingStat(diskName: string, key: string) {
     const disk = this.storage.disk(diskName);
 
     const stat = await disk.stat(key);
     return stat;
+  }
+
+  async uploadRecording(diskName: string, key: string, body: StorageBody) {
+    const disk = this.storage.disk(diskName);
+    const result = await disk.put(key, body);
+    return result;
+  }
+
+  async deleteRecording(diskName: string, key: string): Promise<void> {
+    const disk = this.storage.disk(diskName);
+    await disk.delete(key);
   }
 }
