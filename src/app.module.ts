@@ -1,13 +1,21 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { StorageModule as NestStorageModule } from '@nestjs/storage';
 import { CameraModule } from './camera/camera.module.js';
-
+import { createStorageOptions } from './storage/storage.config.js';
+import { StorageModule } from './storage/storage.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    NestStorageModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: createStorageOptions,
+    }),
     CameraModule,
+
+    StorageModule,
   ],
 })
 export class AppModule {}
