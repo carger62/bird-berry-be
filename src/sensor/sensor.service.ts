@@ -17,4 +17,12 @@ export class SensorService {
     this.logger.log('Sensor data', this.sensorData);
     this.logger.log('Sensor history', this.sensorHistory);
   }
+
+  getSensorData() {
+    return this.sensorData;
+  }
+
+  getSensorHistory() {
+    return this.sensorHistory;
+  }
 }

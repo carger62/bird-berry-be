@@ -1,4 +1,4 @@
-import { Body, Controller, Logger, Post } from '@nestjs/common';
+import { Body, Controller, Get, Logger, Post } from '@nestjs/common';
 import type { SensorData } from './sensor.interface.js';
 import { SensorService } from './sensor.service.js';
 
@@ -16,5 +16,15 @@ export class SensorController {
     } catch (e) {
       this.logger.log('Sensor post failed', e);
     }
+  }
+
+  @Get()
+  getSensorData() {
+    return this.sensor.getSensorData();
+  }
+
+  @Get()
+  getSensorHisory() {
+    return this.sensor.getSensorHistory();
   }
 }
