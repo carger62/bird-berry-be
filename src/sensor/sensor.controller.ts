@@ -23,7 +23,7 @@ export class SensorController {
     return this.sensor.getSensorData();
   }
 
-  @Get()
+  @Get('history')
   getSensorHisory() {
     return this.sensor.getSensorHistory();
   }
