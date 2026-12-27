@@ -7,8 +7,8 @@ export class SensorService {
 
   private readonly logger = new Logger(SensorService.name);
 
-  sensorData: SensorData;
-  sensorHistory: SensorData[];
+  private sensorData: SensorData;
+  private sensorHistory: SensorData[] = [];
 
   postSensorData(data: SensorData) {
     this.sensorData = data;
