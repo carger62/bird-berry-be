@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { StorageModule as NestStorageModule } from '@nestjs/storage';
 import { CameraModule } from './camera/camera.module.js';
 import { RecordingsModule } from './recordings/recordings.module.js';
+import { SensorModule } from './sensor/sensor.module.js';
 import { createStorageOptions } from './storage/storage.config.js';
 import { StorageModule } from './storage/storage.module.js';
 @Module({
@@ -17,6 +18,7 @@ import { StorageModule } from './storage/storage.module.js';
     CameraModule,
     RecordingsModule,
     StorageModule,
+    SensorModule,
   ],
 })
 export class AppModule {}
