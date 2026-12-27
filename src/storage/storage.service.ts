@@ -34,4 +34,10 @@ export class StorageService {
     const disk = this.storage.disk(diskName);
     await disk.delete(key);
   }
+
+  async getPresignedUrl(diskName: string, key: string) {
+    const disk = this.storage.disk(diskName);
+    const url = await disk.signedUrl(key);
+    return url;
+  }
 }

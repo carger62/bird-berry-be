@@ -6,6 +6,7 @@ import { RecordingsModule } from './recordings/recordings.module.js';
 import { SensorModule } from './sensor/sensor.module.js';
 import { createStorageOptions } from './storage/storage.config.js';
 import { StorageModule } from './storage/storage.module.js';
+import { TelegramModule } from './telegram/telegram.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -19,6 +20,7 @@ import { StorageModule } from './storage/storage.module.js';
     RecordingsModule,
     StorageModule,
     SensorModule,
+    TelegramModule,
   ],
 })
 export class AppModule {}

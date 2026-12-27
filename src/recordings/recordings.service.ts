@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { StorageListEntry, StorageWriteResult } from '@nestjs/storage';
 import { StorageService } from '../storage/storage.service.js';
+import { TelegramService } from '../telegram/telegram.sevice.js';
 import { RecordingsScannerService } from './recordings-scanner.service.js';
 
 @Injectable()
@@ -21,6 +22,7 @@ export class RecordingsService
   constructor(
     private readonly scanner: RecordingsScannerService,
     private readonly storage: StorageService,
+    private readonly telegram: TelegramService,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -83,6 +85,14 @@ export class RecordingsService
         );
         return;
       }
+
+      const videoUrl = await this.storage.getPresignedUrl('s3', recording.key);
+
+      // Notify Telegram users.
+      await this.telegram.notifyMotion({
+        recordedAt: recording.lastModified,
+        videoUrl,
+      });
 
       this.pendingRecording = undefined;
     } catch (error) {
